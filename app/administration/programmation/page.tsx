@@ -1,0 +1,7 @@
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import AdminNavigation from "@/components/AdminNavigation";
+import BroadcastsManager from "./BroadcastsManager";
+export const metadata={title:"Programmation audiovisuelle | MC2G"};
+export const dynamic="force-dynamic";
+export default async function AdminBroadcastsPage(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/connexion");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();if(!profile||!["admin","content_manager"].includes(profile.role))redirect("/mon-espace");const {data,error}=await supabase.from("church_broadcasts").select("*").order("scheduled_at",{ascending:true});if(error)throw new Error("Impossible de charger la programmation. Vérifiez church_broadcasts.sql.");return <><AdminNavigation role={profile.role} current="/administration/programmation"/><main className="wrap" style={{maxWidth:1000,margin:"0 auto",padding:"30px 20px"}}><a href="/administration" style={{fontWeight:700}}>← Tableau de bord</a><p className="mc-eyebrow" style={{marginTop:22}}>AUDIOVISUEL MC2G</p><h1 style={{fontSize:32,fontWeight:900,color:"#08245c"}}>Programmation des diffusions</h1><p className="muted">Planifiez les cultes, enseignements, temps de prière et événements spéciaux.</p><BroadcastsManager initial={data||[]}/></main></>;}

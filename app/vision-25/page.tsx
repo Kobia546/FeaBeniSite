@@ -1,0 +1,3 @@
+export const metadata={title:"Vision 25 | MC2G",description:"Présentation de la Vision 25 de la MC2G."};
+const links=[["Je m’engage","/vision-25/je-m-engage"],["Orientations","/vision-25/orientations"],["Projet","/vision-25/projet"]];
+export default function Vision25Page(){return <main className="mc-nav-feature-page"><p className="mc-nav-feature-eyebrow">MAISON CHARISMATIQUE DE LA 2NDE GLOIRE</p><h1>Vision 25</h1><p>Retrouvez les engagements, orientations et projets liés à la Vision 25 de la MC2G.</p><div className="mc-nav-feature-actions">{links.map(([label,href])=><a key={href} href={href}>{label} →</a>)}</div></main>;}

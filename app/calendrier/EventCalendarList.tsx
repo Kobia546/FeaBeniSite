@@ -1,0 +1,19 @@
+"use client";
+import {useMemo,useState} from "react";
+import EventRegistration from "./EventRegistration";
+type EventItem={id:string;title:string;category:string|null;description:string|null;starts_at:string;ends_at:string|null;location:string|null;image_url:string|null};
+const categories=["Tous","Culte","Conférence","Formation","Prière","Événement spécial"];
+function dateParts(value:string){const date=new Date(value);return{day:new Intl.DateTimeFormat("fr-FR",{day:"2-digit",timeZone:"Africa/Abidjan"}).format(date),month:new Intl.DateTimeFormat("fr-FR",{month:"short",timeZone:"Africa/Abidjan"}).format(date).replace(".","").toUpperCase(),full:new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Abidjan"}).format(date)};}
+export default function EventCalendarList({events,registeredIds,canRegister}:{events:EventItem[];registeredIds:string[];canRegister:boolean}){
+ const [category,setCategory]=useState("Tous");const [query,setQuery]=useState("");
+ const visible=useMemo(()=>events.filter(event=>(category==="Tous"||(event.category||"Événement spécial")===category)&&(!query.trim()||event.title.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"))||(event.description||"").toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr")))),[events,category,query]);
+ return <div style={{marginTop:24}}>
+  <label style={{display:"block",fontWeight:800,marginBottom:7}}>Rechercher un événement</label>
+  <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom ou description…" style={{width:"100%",padding:12,border:"1px solid #dce4ef",borderRadius:10,marginBottom:14}}/>
+  <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16}}>{categories.map(value=><button key={value} type="button" onClick={()=>setCategory(value)} aria-pressed={category===value} style={{padding:"9px 13px",borderRadius:999,border:category===value?"1px solid #09245b":"1px solid #dce4ef",background:category===value?"#09245b":"#fff",color:category===value?"#fff":"#294267",fontWeight:800,fontSize:12}}>{value}</button>)}</div>
+  <p className="muted" style={{fontSize:13,marginBottom:12}}>{visible.length} événement(s)</p>
+  {!visible.length?<section className="panel" style={{padding:26,textAlign:"center"}}><h2 style={{fontSize:20,fontWeight:800}}>Aucun événement trouvé</h2><p className="muted">Modifiez votre recherche ou choisissez une autre catégorie.</p></section>:<div style={{display:"grid",gap:14}}>
+   {visible.map(event=>{const date=dateParts(event.starts_at);return <article key={event.id} className="panel" style={{display:"grid",gridTemplateColumns:event.image_url?"minmax(110px,180px) 86px 1fr":"86px 1fr",gap:18,padding:18,alignItems:"center"}}>{event.image_url&&<img src={event.image_url} alt={"Affiche : "+event.title} style={{width:"100%",height:150,objectFit:"contain",background:"#f3f5f9",borderRadius:10}}/>}<div style={{borderRadius:12,background:"#edf2fb",color:"#16417e",textAlign:"center",padding:"12px 6px"}}><strong style={{display:"block",fontSize:28}}>{date.day}</strong><span style={{fontSize:11,fontWeight:800}}>{date.month}</span></div><div><p className="mc-eyebrow">{event.category||"Événement spécial"}</p><h2 style={{fontSize:19,fontWeight:800,color:"#08245c"}}>{event.title}</h2><p style={{fontSize:12,color:"#64748b",margin:"5px 0"}}>{date.full}{event.ends_at?" · Fin : "+new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Africa/Abidjan"}).format(new Date(event.ends_at)):""}</p>{event.location&&<p style={{fontSize:13}}>📍 {event.location}</p>}{event.description&&<p style={{marginTop:7}}>{event.description}</p>}<EventRegistration eventId={event.id} initialRegistered={registeredIds.includes(event.id)} canRegister={canRegister}/></div></article>;})}
+  </div>}
+ </div>;
+}
