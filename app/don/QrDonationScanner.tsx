@@ -17,6 +17,7 @@ export default function QrDonationScanner() {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [directChoiceOpen, setDirectChoiceOpen] = useState(false);
   useEffect(() => {
     if (!scanning) return;
     let disposed = false;
@@ -97,7 +98,9 @@ export default function QrDonationScanner() {
       const response = await fetch("/api/donations/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "checkout", qrCode, amount: parsedAmount }),
+        body: JSON.stringify(qrCode
+          ? { action: "checkout", qrCode, amount: parsedAmount }
+          : { action: "checkout", section, amount: parsedAmount }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Le paiement n’a pas pu être préparé.");
@@ -113,10 +116,11 @@ export default function QrDonationScanner() {
     setSection(null);
     setAmount("");
     setMessage("");
+    setDirectChoiceOpen(false);
   }
 
   return (
-    <section style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 24, marginTop: 20 }}>
+    <section style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
       <p style={{ color: "#d08b24", fontSize: 11, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
       <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Payer en scannant un QR officiel</h2>
       <p style={{ color: "#66758e", lineHeight: 1.65, marginTop: 0 }}>
@@ -124,28 +128,44 @@ export default function QrDonationScanner() {
       </p>
 
       {!section && !scanning && (
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", background: "linear-gradient(135deg, #f3f7fd 0%, #edf5f2 100%)", border: "1px solid #dde7f3", borderRadius: 16, padding: 16, maxWidth: 620 }}>
-          <div style={{ width: 76, height: 76, flex: "0 0 76px", display: "grid", placeItems: "center", borderRadius: 18, background: "#102d68", boxShadow: "0 10px 24px rgba(16,45,104,.16)" }}>
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <rect x="6" y="12" width="36" height="27" rx="6" fill="#fff" />
-              <path d="M17 12l3-5h8l3 5" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="24" cy="25.5" r="9" fill="#dfeafa" />
-              <circle cx="24" cy="25.5" r="5.5" fill="#102d68" />
-              <circle cx="36" cy="17" r="2" fill="#dca33d" />
-            </svg>
-          </div>
-          <div style={{ flex: "1 1 260px" }}>
-            <strong style={{ display: "block", color: "#10234e", fontSize: 15, marginBottom: 5 }}>Prêt à scanner ?</strong>
-            <span style={{ display: "block", color: "#687994", fontSize: 13, lineHeight: 1.55, marginBottom: 10 }}>Placez le QR officiel devant la caméra.</span>
-            <button type="button" disabled={busy} onClick={() => { setMessage(""); setScanning(true); }} style={{ ...primaryButton, display: "flex", alignItems: "center", gap: 8, opacity: busy ? 0.65 : 1 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="3" y="6" width="18" height="13" rx="3" stroke="currentColor" strokeWidth="2" />
-                <path d="M8 6l1.5-2h5L16 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="12" cy="12.5" r="3.5" stroke="currentColor" strokeWidth="2" />
-              </svg>
-              Ouvrir la caméra et scanner
+        <div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => { setDirectChoiceOpen(false); setMessage(""); setScanning(true); }}
+            aria-label="Scanner un QR code avec la caméra"
+            style={{ width: "100%", maxWidth: 200, maxHeight: 280, border: 0, borderRadius: 22, background: "linear-gradient(145deg, #102d68 0%, #1d4e99 58%, #0a1f4e 100%)", color: "#fff", cursor: "pointer", display: "grid", placeItems: "center", padding: 24, boxShadow: "0 18px 38px rgba(16,45,104,.20)", opacity: busy ? 0.65 : 1, marginLeft: "auto", marginRight: "auto" }}
+          >
+            <span style={{ display: "grid", justifyItems: "center", gap: 14 }}>
+              <span style={{ width: 150, height: 150, display: "grid", placeItems: "center", borderRadius: 28, background: "rgba(255,255,255,.10)", border: "1px solid rgba(255,255,255,.22)", boxShadow: "inset 0 0 30px rgba(255,255,255,.05)" }}>
+                <svg width="" height="118" viewBox="0 0 118 118" fill="none" aria-hidden="true">
+                  <path d="M34 20H20v14M84 20h14v14M34 98H20V84M84 98h14V84" stroke="#f4c96b" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                  <rect x="43" y="43" width="32" height="32" rx="7" stroke="#fff" strokeWidth="5" />
+                  <circle cx="59" cy="59" r="7" fill="#fff" />
+                  <path d="M59 31v5M59 82v5M31 59h5M82 59h5" stroke="#dfeafa" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </span>
+              <strong style={{ fontSize: 18, letterSpacing: 2.5, textTransform: "uppercase" }}>Scanner</strong>
+              <span style={{ color: "#dfe8f8", fontSize: 15 }}> Touchez pour ouvrir la caméra</span>
+            </span>
+          </button>
+
+          <div style={{ maxWidth: 620, marginTop: 18, paddingTop: 16, borderTop: "1px solid #e4eaf3", textAlign: "center",marginLeft: "auto", marginRight: "auto" }}>
+            <p style={{ color: "#687992", fontSize: 13, margin: "0 0 11px" }}>Vous ne souhaitez pas scanner ?</p>
+            <button type="button" onClick={() => { setMessage(""); setDirectChoiceOpen((open) => !open); }} style={{ ...primaryButton, width: "100%", maxWidth: 320 }}>
+              Faire son offrande
             </button>
           </div>
+
+          {directChoiceOpen && (
+            <div style={{ maxWidth: 620, marginTop: 14, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10,marginLeft: "auto", marginRight: "auto" }}>
+              {(["EGLISE", "MINISTERE", "RADIO"] as DonationSection[]).map((choice) => (
+                <button key={choice} type="button" onClick={() => { setQrCode(""); setSection(choice); setDirectChoiceOpen(false); setMessage(""); setAmount(""); }} style={{ minHeight: 92, border: "1px solid #dce5f2", borderRadius: 14, background: choice === "RADIO" ? "#f1f7ff" : choice === "MINISTERE" ? "#fff8e8" : "#eef4ff", color: "#10234e", cursor: "pointer", fontWeight: 900, padding: 10, lineHeight: 1.35 }}>
+                  {choice === "EGLISE" ? "Église" : choice === "MINISTERE" ? "Ministère" : "Radio"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {scanning && (
@@ -163,8 +183,8 @@ export default function QrDonationScanner() {
       )}
       {section && (
         <form onSubmit={startPayment} style={{ display: "grid", gap: 13, maxWidth: 620 }}>
-          <div style={{ background: "#eef5ff", borderRadius: 12, color: "#173e75", fontWeight: 800, padding: 13 }}>
-            QR reconnu : {sectionLabels[section]}
+          <div style={{ background: "#eef5ff", borderRadius: 12, color: "#173e75", fontWeight: 800, padding: 13, textAlign: "center", fontSize: 13 }}>
+            {sectionLabels[section]}
           </div>
           <label style={{ display: "grid", gap: 7, color: "#263b5d", fontSize: 13, fontWeight: 800 }}>
             Montant (FCFA)

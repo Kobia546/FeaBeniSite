@@ -39,19 +39,31 @@ export async function POST(request: Request) {
   if (!parsedBody || typeof parsedBody !== "object") {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   }
-  const body = parsedBody as { action?: string; qrCode?: string; amount?: number };
+  const body = parsedBody as { action?: string; qrCode?: string; section?: string; amount?: number };
 
-  const qrCode = typeof body.qrCode === "string" ? body.qrCode : "";
-  if (!qrCode || qrCode.length > 4096) {
-    return NextResponse.json({ error: "QR code invalide." }, { status: 400 });
-  }
+  const directSections: DonationSection[] = ["EGLISE", "MINISTERE", "RADIO"];
+  const directSection = directSections.includes(body.section as DonationSection)
+    ? (body.section as DonationSection)
+    : null;
 
-  const section = resolveDonationQr(qrCode);
+  let section: DonationSection | null = directSection;
+
   if (!section) {
-    return NextResponse.json({ error: "Ce QR code officiel n’est pas reconnu." }, { status: 400 });
+    const qrCode = typeof body.qrCode === "string" ? body.qrCode : "";
+    if (!qrCode || qrCode.length > 4096) {
+      return NextResponse.json({ error: "QR code invalide." }, { status: 400 });
+    }
+
+    section = resolveDonationQr(qrCode);
+    if (!section) {
+      return NextResponse.json({ error: "Ce QR code officiel n’est pas reconnu." }, { status: 400 });
+    }
   }
 
   if (body.action === "resolve") {
+    if (!body.qrCode) {
+      return NextResponse.json({ error: "QR code requis." }, { status: 400 });
+    }
     return NextResponse.json({ section, label: donationSections[section].label });
   }
   if (body.action !== "checkout") {
@@ -95,7 +107,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         storeId: entity.storeId,
-        title: `Don MC2G — ${donationSections[section].label}`,
+        title: ` ${donationSections[section].label}`,
         amountCents: Number(amount) * 100,
         currency: "XOF",
         allowMultiplePayments: false,
