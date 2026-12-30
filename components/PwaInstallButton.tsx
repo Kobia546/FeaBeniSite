@@ -1,11 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-type InstallPromptEvent = Event & {
-	prompt: () => Promise<void>;
-	userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-};
+import { getInstallPrompt, subscribeToInstallPrompt, type InstallPromptEvent } from "../lib/pwa-install-prompt";
 
 export default function PwaInstallButton() {
 	const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
@@ -18,17 +14,15 @@ export default function PwaInstallButton() {
 	useEffect(() => {
 		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 		setInstalled(isStandalone);
+		const unsubscribe = subscribeToInstallPrompt((event) => {
+			installPromptRef.current = event;
+			setInstallPrompt(event);
+		});
 		const dismissed = window.sessionStorage.getItem("mc2g-install-banner-dismissed") === "1";
 		const bannerTimer = window.setTimeout(() => {
 			if (!isStandalone && !dismissed) setShowBanner(true);
 		}, 1100);
 
-		const onBeforeInstallPrompt = (event: Event) => {
-			event.preventDefault();
-			const promptEvent = event as InstallPromptEvent;
-			installPromptRef.current = promptEvent;
-			setInstallPrompt(promptEvent);
-		};
 		const onAppInstalled = () => {
 			setInstalled(true);
 			setShowBanner(false);
@@ -36,17 +30,16 @@ export default function PwaInstallButton() {
 			setInstallPrompt(null);
 		};
 
-		window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
 		window.addEventListener("appinstalled", onAppInstalled);
 		return () => {
 			window.clearTimeout(bannerTimer);
-			window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+			unsubscribe();
 			window.removeEventListener("appinstalled", onAppInstalled);
 		};
 	}, []);
 
 	async function install() {
-		const promptEvent = installPromptRef.current || installPrompt;
+		const promptEvent = installPromptRef.current || installPrompt || getInstallPrompt();
 		if (promptEvent) {
 			try {
 				await promptEvent.prompt();
@@ -61,6 +54,11 @@ export default function PwaInstallButton() {
 				installPromptRef.current = null;
 				setInstallPrompt(null);
 			}
+			return;
+		}
+		if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+			setInstructions("Sur iPhone ou iPad, Safari ne permet pas à un site d’ouvrir directement la fenêtre d’installation. Touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter ». ");
+			setShowHelp(true);
 			return;
 		}
 		showInstallHelp();
