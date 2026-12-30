@@ -8,11 +8,9 @@ export default function DonationPage() {
 		<div className="mc2g-event-donation-page">
 			<div className="mc2g-event-donation-content">
 				<header className="mc2g-event-donation-heading">
-					<div style={{width: "100%",height: "100%",display: "flex",justifyContent: "center",alignItems: "center"}}>
-						<p style={{fontSize: "2rem",textAlign: "center",marginLeft:'35%',marginRight:'auto',alignContent:'center',alignItems:'center'}}>MON OFFRANDE</p>
-
-						
-					</div>
+					<h1 style={{ width: "100%", margin: 0, textAlign: "center", fontSize: "clamp(1.5rem, 7vw, 2.5rem)", lineHeight: 1.2 }}>
+						MON OFFRANDE
+					</h1>
 				</header>
 				<QrDonationScanner />
 			</div>
