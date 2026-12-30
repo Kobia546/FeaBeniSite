@@ -7,7 +7,6 @@ export default function PwaInstallButton() {
 	const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
 	const installPromptRef = useRef<InstallPromptEvent | null>(null);
 	const [showHelp, setShowHelp] = useState(false);
-	const [showBanner, setShowBanner] = useState(false);
 	const [instructions, setInstructions] = useState("Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». ");
 	const [installed, setInstalled] = useState(false);
 
@@ -18,21 +17,14 @@ export default function PwaInstallButton() {
 			installPromptRef.current = event;
 			setInstallPrompt(event);
 		});
-		const dismissed = window.sessionStorage.getItem("mc2g-install-banner-dismissed") === "1";
-		const bannerTimer = window.setTimeout(() => {
-			if (!isStandalone && !dismissed) setShowBanner(true);
-		}, 1100);
-
 		const onAppInstalled = () => {
 			setInstalled(true);
-			setShowBanner(false);
 			installPromptRef.current = null;
 			setInstallPrompt(null);
 		};
 
 		window.addEventListener("appinstalled", onAppInstalled);
 		return () => {
-			window.clearTimeout(bannerTimer);
 			unsubscribe();
 			window.removeEventListener("appinstalled", onAppInstalled);
 		};
@@ -46,7 +38,6 @@ export default function PwaInstallButton() {
 				const choice = await promptEvent.userChoice;
 				if (choice.outcome === "accepted") {
 					setInstalled(true);
-					setShowBanner(false);
 				}
 			} catch {
 				showInstallHelp();
@@ -76,23 +67,10 @@ export default function PwaInstallButton() {
 		setShowHelp(true);
 	}
 
-	function dismissBanner() {
-		window.sessionStorage.setItem("mc2g-install-banner-dismissed", "1");
-		setShowBanner(false);
-	}
-
 	if (installed) return null;
 
 	return (
 		<>
-			{showBanner && (
-				<aside className="mc2g-pwa-install-banner" role="region" aria-label="Installer l’application MC2G">
-					<span aria-hidden="true">✦</span>
-					<p><strong>Accédez à MC2G plus facilement</strong><small>Ajoutez l’application à votre écran d’accueil.</small></p>
-					<button className="mc2g-pwa-banner-install" type="button" onClick={install}>Installer</button>
-					<button className="mc2g-pwa-banner-close" type="button" aria-label="Fermer la suggestion d’installation" onClick={dismissBanner}>×</button>
-				</aside>
-			)}
 			<button className="mc2g-pwa-install-button" type="button" onClick={install}>
 				Installer l’application
 			</button>
