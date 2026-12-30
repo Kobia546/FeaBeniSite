@@ -17,6 +17,12 @@ export default function QrDonationScanner() {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  // QR code d'une porte : /don?destination=eglise, ministere ou radio.
+  useEffect(() => {
+    const destination = new URLSearchParams(window.location.search).get("destination")?.toUpperCase();
+    if (destination === "EGLISE" || destination === "MINISTERE" || destination === "RADIO") setSection(destination);
+  }, []);
+
   useEffect(() => {
     if (!scanning) return;
     let disposed = false;

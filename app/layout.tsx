@@ -3,6 +3,7 @@ import MainNavigation from "@/components/MainNavigation";
 import Mc2gAiChat from "@/components/Mc2gAiChat";
 import MemberAccessMenu from "@/components/MemberAccessMenu";
 import PwaAutoInstall from "@/components/PwaAutoInstall";
+import PwaInstallButton from "@/components/PwaInstallButton";
 import PwaRegistration from "@/components/PwaRegistration";
 import SessionNavigationActions from "@/components/SessionNavigationActions";
 import SiteInteractions from "@/components/SiteInteractions";
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="mc2g-capture-pwa-install" strategy="beforeInteractive">{captureInstallPrompt}</Script>
         <PwaRegistration />
         <PwaAutoInstall />
+        <PwaInstallButton />
         <header className="mc-header">
           <a href="/" className="mc-brand"><span className="mc-brand-copy"><span className="mc-brand-top-row"><img className="mc-brand-main-logo mc-logo-animated" src="/mc2g-logo.jpeg.png" alt="Logo officiel de la Maison Charismatique de la 2nde Gloire" /><span className="mc-brand-title-stack"><b>MC2G</b><strong>Église en Ligne</strong></span><img className="mc-brand-ministries-logo" src="/logo%20ministrie%20png.png" alt="Logo FEA BENIDEDIEU Ministries" /></span><span className="mc-brand-slogan">Une assemblée · Une vision · Une communauté</span></span></a>
           <MainNavigation isAdmin={isAdmin} />

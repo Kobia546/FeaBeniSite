@@ -2013,3 +2013,5 @@ a,button,.mc-quick-links a,.mc-nav-group-trigger,.mc-nav-submenu a { transition:
     white-space: nowrap !important;
   }
 }
+.mc2g-pwa-install-floating{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:110;width:auto;border-color:#fff;border-radius:999px;background:#267b45;box-shadow:0 8px 24px #061b4a45;font-size:13px}
+.mc2g-pwa-install-floating:hover{background:#1f6638}

@@ -1,4 +1,3 @@
-import PwaInstallButton from "../../components/PwaInstallButton";
 import QrDonationScanner from "./QrDonationScanner";
 
 export const metadata = { title: "Mon offrande | MC2G" };
@@ -14,7 +13,6 @@ export default function DonationPage() {
 
 						
 					</div>
-					<PwaInstallButton />
 				</header>
 				<QrDonationScanner />
 			</div>
