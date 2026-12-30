@@ -1,0 +1,165 @@
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 0a17508..4389c43 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -2,6 +2,7 @@ import LanguageTranslator from "@/components/LanguageTranslator";
+ import MainNavigation from "@/components/MainNavigation";
+ import Mc2gAiChat from "@/components/Mc2gAiChat";
+ import MemberAccessMenu from "@/components/MemberAccessMenu";
++import PwaAutoInstall from "@/components/PwaAutoInstall";
+ import PwaRegistration from "@/components/PwaRegistration";
+ import SessionNavigationActions from "@/components/SessionNavigationActions";
+ import SiteInteractions from "@/components/SiteInteractions";
+@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
+     <html lang="fr">
+       <body className={`${cinzel.variable} ${inter.variable} ${playfair.variable}`}>
+         <PwaRegistration />
++        <PwaAutoInstall />
+         <header className="mc-header">
+           <a href="/" className="mc-brand"><span className="mc-brand-copy"><span className="mc-brand-top-row"><img className="mc-brand-main-logo mc-logo-animated" src="/mc2g-logo.jpeg.png" alt="Logo officiel de la Maison Charismatique de la 2nde Gloire" /><span className="mc-brand-title-stack"><b>MC2G</b><strong>Église en Ligne</strong></span><img className="mc-brand-ministries-logo" src="/logo%20ministrie%20png.png" alt="Logo FEA BENIDEDIEU Ministries" /></span><span className="mc-brand-slogan">Une assemblée · Une vision · Une communauté</span></span></a>
+           <MainNavigation isAdmin={isAdmin} />
+diff --git a/components/PwaAutoInstall.tsx b/components/PwaAutoInstall.tsx
+new file mode 100644
+index 0000000..bb28946
+--- /dev/null
++++ b/components/PwaAutoInstall.tsx
+@@ -0,0 +1,73 @@
++"use client";
++
++import { useEffect, useState } from "react";
++import { subscribeToInstallPrompt, type InstallPromptEvent } from "../lib/pwa-install-prompt";
++
++const DISMISSED_KEY = "mc2g-install-banner-dismissed";
++type Mode = "ios" | "inapp" | "android" | null;
++
++export default function PwaAutoInstall() {
++	const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
++	const [mode, setMode] = useState<Mode>(null);
++	const [closed, setClosed] = useState(true);
++
++	useEffect(() => {
++		const ua = navigator.userAgent;
++		const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
++		const android = /Android/i.test(ua);
++		const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
++		if (standalone || (!ios && !android)) return;
++
++		setClosed(window.sessionStorage.getItem(DISMISSED_KEY) === "1");
++		setMode(/FBAN|FBAV|Instagram|; wv\)/i.test(ua) ? "inapp" : ios ? "ios" : "android");
++
++		const unsubscribe = subscribeToInstallPrompt(setPromptEvent);
++		const onInstalled = () => setClosed(true);
++		window.addEventListener("appinstalled", onInstalled);
++		return () => {
++			unsubscribe();
++			window.removeEventListener("appinstalled", onInstalled);
++		};
++	}, []);
++
++	function close() {
++		window.sessionStorage.setItem(DISMISSED_KEY, "1");
++		setClosed(true);
++	}
++
++	// Le navigateur exige que prompt() soit déclenché par un appui de l'utilisateur.
++	async function install() {
++		if (!promptEvent) return;
++		try {
++			await promptEvent.prompt();
++			await promptEvent.userChoice;
++		} finally {
++			close();
++		}
++	}
++
++	function openInChrome() {
++		const { host, pathname, search } = window.location;
++		window.location.href = `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`;
++	}
++
++	// Sur Android, on attend que Chrome confirme que l'installation est possible.
++	if (closed || !mode || (mode === "android" && !promptEvent)) return null;
++
++	const isAndroid = /Android/i.test(navigator.userAgent);
++	const text = mode === "ios"
++		? "Touchez Partager, puis « Sur l’écran d’accueil » et « Ajouter »."
++		: mode === "inapp"
++			? "Pour installer, ouvrez cette page dans " + (isAndroid ? "Chrome." : "Safari.")
++			: "Un seul appui, puis confirmez.";
++
++	return (
++		<aside className="mc2g-pwa-install-banner" role="region" aria-label="Installer l’application MC2G">
++			<span aria-hidden="true">✦</span>
++			<p><strong>Installez l’application MC2G</strong><small>{text}</small></p>
++			{mode === "android" && <button className="mc2g-pwa-banner-install" type="button" onClick={install}>Installer</button>}
++			{mode === "inapp" && isAndroid && <button className="mc2g-pwa-banner-install" type="button" onClick={openInChrome}>Ouvrir</button>}
++			<button className="mc2g-pwa-banner-close" type="button" aria-label="Fermer" onClick={close}>×</button>
++		</aside>
++	);
++}
+diff --git a/components/PwaInstallButton.tsx b/components/PwaInstallButton.tsx
+index 1741723..fe3285a 100644
+--- a/components/PwaInstallButton.tsx
++++ b/components/PwaInstallButton.tsx
+@@ -7,7 +7,6 @@ export default function PwaInstallButton() {
+ 	const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+ 	const installPromptRef = useRef<InstallPromptEvent | null>(null);
+ 	const [showHelp, setShowHelp] = useState(false);
+-	const [showBanner, setShowBanner] = useState(false);
+ 	const [instructions, setInstructions] = useState("Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». ");
+ 	const [installed, setInstalled] = useState(false);
+ 
+@@ -18,21 +17,14 @@ export default function PwaInstallButton() {
+ 			installPromptRef.current = event;
+ 			setInstallPrompt(event);
+ 		});
+-		const dismissed = window.sessionStorage.getItem("mc2g-install-banner-dismissed") === "1";
+-		const bannerTimer = window.setTimeout(() => {
+-			if (!isStandalone && !dismissed) setShowBanner(true);
+-		}, 1100);
+-
+ 		const onAppInstalled = () => {
+ 			setInstalled(true);
+-			setShowBanner(false);
+ 			installPromptRef.current = null;
+ 			setInstallPrompt(null);
+ 		};
+ 
+ 		window.addEventListener("appinstalled", onAppInstalled);
+ 		return () => {
+-			window.clearTimeout(bannerTimer);
+ 			unsubscribe();
+ 			window.removeEventListener("appinstalled", onAppInstalled);
+ 		};
+@@ -46,7 +38,6 @@ export default function PwaInstallButton() {
+ 				const choice = await promptEvent.userChoice;
+ 				if (choice.outcome === "accepted") {
+ 					setInstalled(true);
+-					setShowBanner(false);
+ 				}
+ 			} catch {
+ 				showInstallHelp();
+@@ -76,23 +67,10 @@ export default function PwaInstallButton() {
+ 		setShowHelp(true);
+ 	}
+ 
+-	function dismissBanner() {
+-		window.sessionStorage.setItem("mc2g-install-banner-dismissed", "1");
+-		setShowBanner(false);
+-	}
+-
+ 	if (installed) return null;
+ 
+ 	return (
+ 		<>
+-			{showBanner && (
+-				<aside className="mc2g-pwa-install-banner" role="region" aria-label="Installer l’application MC2G">
+-					<span aria-hidden="true">✦</span>
+-					<p><strong>Accédez à MC2G plus facilement</strong><small>Ajoutez l’application à votre écran d’accueil.</small></p>
+-					<button className="mc2g-pwa-banner-install" type="button" onClick={install}>Installer</button>
+-					<button className="mc2g-pwa-banner-close" type="button" aria-label="Fermer la suggestion d’installation" onClick={dismissBanner}>×</button>
+-				</aside>
+-			)}
+ 			<button className="mc2g-pwa-install-button" type="button" onClick={install}>
+ 				Installer l’application
+ 			</button>

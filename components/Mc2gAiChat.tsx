@@ -40,12 +40,12 @@ export default function Mc2gAiChat() {
     }
   }
 
-  const whatsappText = encodeURIComponent("Bonjour MC2G, je viens du Tchat IA du site. Voici ma demande :\n\n" + messages.filter(m => m.role === "user").map(m => m.content).join("\n"));
+  const whatsappText = encodeURIComponent("Bonjour MC2G, je viens du chat IA du site. Voici ma demande :\n\n" + messages.filter(m => m.role === "user").map(m => m.content).join("\n"));
   const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappText}`;
 
   return (
     <div className="mc-ai-chat-root">
-      {open && <section className="mc-ai-chat-window" aria-label="Tchat IA MC2G">
+      {open && <section className="mc-ai-chat-window" aria-label="Chat IA MC2G">
         <header className="mc-ai-chat-header">
           <div><strong>Assistant IA MC2G</strong><small>Votre assistant communautaire</small></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le tchat">×</button>
@@ -62,7 +62,7 @@ export default function Mc2gAiChat() {
         <small className="mc-ai-chat-disclaimer">Ne partagez pas d’informations sensibles. Pour une urgence ou un accompagnement personnel, contactez l’équipe MC2G.</small>
       </section>}
       <button className="mc-ai-chat-launcher" type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-        <span aria-hidden="true">✦</span>{open ? "Fermer" : "Tchat IA"}
+        <span aria-hidden="true">✦</span>{open ? "Fermer" : "Chat IA"}
       </button>
     </div>
   );

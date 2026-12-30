@@ -1,0 +1,21 @@
+diff --git a/public/pwa-test.html b/public/pwa-test.html
+new file mode 100644
+index 0000000..869e044
+--- /dev/null
++++ b/public/pwa-test.html
+@@ -0,0 +1,15 @@
++<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
++<title>Test PWA</title><link rel="manifest" href="/manifest.webmanifest"></head>
++<body style="font:16px sans-serif;padding:16px"><h1>Test PWA</h1><button id="b" disabled>Installer</button><pre id="log" style="white-space:pre-wrap"></pre>
++<script>
++var log=function(t){document.getElementById("log").textContent+=t+"\n"},b=document.getElementById("b"),p;
++addEventListener("beforeinstallprompt",function(e){e.preventDefault();p=e;b.disabled=false;log("OK : Chrome autorise l'installation")});
++addEventListener("appinstalled",function(){log("OK : application installée")});
++b.onclick=function(){p.prompt()};
++log("Navigateur : "+navigator.userAgent);
++log("HTTPS : "+isSecureContext);
++log("Ouvert comme application : "+matchMedia("(display-mode: standalone)").matches);
++if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(){log("Service worker : actif")}).catch(function(e){log("Service worker : ERREUR "+e.message)});
++fetch("/manifest.webmanifest").then(function(r){log("Manifest : "+r.status);return r.json()}).then(function(m){m.icons.forEach(function(i){fetch(i.src).then(function(r){log("Icône "+i.src+" : "+r.status)})})}).catch(function(e){log("Manifest : ERREUR "+e.message)});
++setTimeout(function(){if(!p)log("Aucune autorisation d'installation reçue après 10 s")},10000);
++</script></body></html>
