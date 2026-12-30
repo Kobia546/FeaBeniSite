@@ -4,13 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
 	return {
 		id: "/",
 		name: "MC2G Église en Ligne",
-		short_name: "Soutien MC2G",
+		short_name: "MC2G",
 		description: "Accès rapide à la page de soutien et aux paiements sécurisés MC2G.",
 		start_url: "/",
 		scope: "/",
 		display: "standalone",
-		background_color: "#f4f7fc",
-		theme_color: "#10234e",
+		background_color: "#ffffff",
+		theme_color: "#267b45",
 		lang: "fr",
 		icons: [
 			{ src: "/pwa-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

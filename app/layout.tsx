@@ -6,7 +6,7 @@ import PwaRegistration from "@/components/PwaRegistration";
 import SessionNavigationActions from "@/components/SessionNavigationActions";
 import SiteInteractions from "@/components/SiteInteractions";
 import { createClient } from "@/lib/supabase/server";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import "./language-translator.css";
@@ -25,9 +25,13 @@ export const metadata: Metadata = {
   title: "MC2G Église en Ligne",
   description: "Une assemblée, une vision, une communauté. Adorons Dieu ensemble, où que vous soyez.",
   manifest: "/manifest.webmanifest",
-  themeColor: "#10234e",
-  appleWebApp: { capable: true, title: "Soutien MC2G", statusBarStyle: "default" },
-  icons: { icon: "/pwa-icon.svg", apple: "/pwa-icon.svg" },
+  appleWebApp: { capable: true, title: "MC2G", statusBarStyle: "default" },
+  icons: { icon: "/pwa-icon.svg", apple: "/mc2g-logo.jpeg.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#267b45",
+  colorScheme: "light",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
