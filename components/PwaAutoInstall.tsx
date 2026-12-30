@@ -46,6 +46,20 @@ export default function PwaAutoInstall() {
 		}
 	}
 
+	// Android : le premier appui, n'importe où sur la page, ouvre la fenêtre native.
+	useEffect(() => {
+		if (closed || mode !== "android" || !promptEvent) return;
+		const onFirstTap = (event: MouseEvent) => {
+			if ((event.target as Element).closest(".mc2g-pwa-install-banner")) return;
+			event.preventDefault();
+			event.stopPropagation();
+			document.removeEventListener("click", onFirstTap, true);
+			void install();
+		};
+		document.addEventListener("click", onFirstTap, true);
+		return () => document.removeEventListener("click", onFirstTap, true);
+	}, [closed, mode, promptEvent]);
+
 	function openInChrome() {
 		const { host, pathname, search } = window.location;
 		window.location.href = `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`;
