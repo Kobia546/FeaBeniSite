@@ -1,0 +1,60 @@
+diff --git a/app/don/page.tsx b/app/don/page.tsx
+index f0ccf32..fc2015b 100644
+--- a/app/don/page.tsx
++++ b/app/don/page.tsx
+@@ -1,4 +1,3 @@
+-import PwaInstallButton from "../../components/PwaInstallButton";
+ import QrDonationScanner from "./QrDonationScanner";
+ 
+ export const metadata = { title: "Mon offrande | MC2G" };
+@@ -14,7 +13,6 @@ export default function DonationPage() {
+ 						<h1>Mon offrande</h1>
+ 						<span>Votre générosité contribue à soutenir les actions, les œuvres et la mission de la Maison Charismatique de la 2nde Gloire.</span>
+ 					</div>
+-					<PwaInstallButton />
+ 				</header>
+ 				<QrDonationScanner />
+ 			</div>
+diff --git a/app/globals.css b/app/globals.css
+index b1f4604..708c48f 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -2013,3 +2013,5 @@ a,button,.mc-quick-links a,.mc-nav-group-trigger,.mc-nav-submenu a { transition:
+     white-space: nowrap !important;
+   }
+ }
++.mc2g-pwa-install-floating{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:110;width:auto;border-color:#fff;border-radius:999px;background:#267b45;box-shadow:0 8px 24px #061b4a45;font-size:13px}
++.mc2g-pwa-install-floating:hover{background:#1f6638}
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 552a20b..637283f 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -3,6 +3,7 @@ import MainNavigation from "@/components/MainNavigation";
+ import Mc2gAiChat from "@/components/Mc2gAiChat";
+ import MemberAccessMenu from "@/components/MemberAccessMenu";
+ import PwaAutoInstall from "@/components/PwaAutoInstall";
++import PwaInstallButton from "@/components/PwaInstallButton";
+ import PwaRegistration from "@/components/PwaRegistration";
+ import SessionNavigationActions from "@/components/SessionNavigationActions";
+ import SiteInteractions from "@/components/SiteInteractions";
+@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
+         <Script id="mc2g-capture-pwa-install" strategy="beforeInteractive">{captureInstallPrompt}</Script>
+         <PwaRegistration />
+         <PwaAutoInstall />
++        <PwaInstallButton />
+         <header className="mc-header">
+           <a href="/" className="mc-brand"><span className="mc-brand-copy"><span className="mc-brand-top-row"><img className="mc-brand-main-logo mc-logo-animated" src="/mc2g-logo.jpeg.png" alt="Logo officiel de la Maison Charismatique de la 2nde Gloire" /><span className="mc-brand-title-stack"><b>MC2G</b><strong>Église en Ligne</strong></span><img className="mc-brand-ministries-logo" src="/logo%20ministrie%20png.png" alt="Logo FEA BENIDEDIEU Ministries" /></span><span className="mc-brand-slogan">Une assemblée · Une vision · Une communauté</span></span></a>
+           <MainNavigation isAdmin={isAdmin} />
+diff --git a/components/PwaInstallButton.tsx b/components/PwaInstallButton.tsx
+index fe3285a..eabd7c6 100644
+--- a/components/PwaInstallButton.tsx
++++ b/components/PwaInstallButton.tsx
+@@ -71,7 +71,7 @@ export default function PwaInstallButton() {
+ 
+ 	return (
+ 		<>
+-			<button className="mc2g-pwa-install-button" type="button" onClick={install}>
++			<button className="mc2g-pwa-install-button mc2g-pwa-install-floating" type="button" onClick={install}>
+ 				Installer l’application
+ 			</button>
+ 			{showHelp && (

@@ -10,9 +10,9 @@ export default function DonationPage() {
 			<div className="mc2g-event-donation-content">
 				<header className="mc2g-event-donation-heading">
 					<div>
-						<p>SOUTENIR LA VISION MC2G</p>
-						<h1>Mon offrande</h1>
-						<span>Votre générosité contribue à soutenir les actions, les œuvres et la mission de la Maison Charismatique de la 2nde Gloire.</span>
+						<p>Mon offrande</p>
+
+						
 					</div>
 					<PwaInstallButton />
 				</header>

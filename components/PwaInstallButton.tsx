@@ -71,9 +71,9 @@ export default function PwaInstallButton() {
 
 	return (
 		<>
-			<button className="mc2g-pwa-install-button" type="button" onClick={install}>
+			{/* <button className="mc2g-pwa-install-button" type="button" onClick={install}>
 				Installer l’application
-			</button>
+			</button> */}
 			{showHelp && (
 				<div className="mc2g-pwa-help-backdrop" onClick={() => setShowHelp(false)}>
 					<section className="mc2g-pwa-help-dialog" role="dialog" aria-modal="true" aria-labelledby="mc2g-pwa-help-title" onClick={(event) => event.stopPropagation()}>
