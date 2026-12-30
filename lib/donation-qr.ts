@@ -24,7 +24,15 @@ const legacyQrCodes: Record<string, DonationSection> = {
 };
 
 export function resolveDonationQr(value: string): DonationSection | null {
-  const normalized = value.trim();
+  let normalized = value.trim();
+  // QR des portes : une adresse du site qui porte le code dans « destination ».
+  if (/^https?:\/\//i.test(normalized)) {
+    try {
+      normalized = new URL(normalized).searchParams.get("destination") ?? normalized;
+    } catch {
+      return null;
+    }
+  }
   const legacy = legacyQrCodes[normalized];
   if (legacy) return legacy;
   if (normalized.length > 4096) return null;
