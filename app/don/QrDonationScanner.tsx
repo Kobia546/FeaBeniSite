@@ -44,7 +44,7 @@ export default function QrDonationScanner() {
         });
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 240, height: 240 } },
+          { fps: 10, qrbox: (w: number, h: number) => { const size = Math.max(50, Math.floor(Math.min(w, h) * 0.75)); return { width: size, height: size }; } },
           (decodedText) => {
             if (disposed || handled) return;
             handled = true;
@@ -129,11 +129,9 @@ export default function QrDonationScanner() {
   }
 
   return (
-    <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
-      <p style={{ color: "#d08b24", fontSize: 15, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px",textAlign: "center" }}>PAIEMENT SÉCURISÉ</p>
-      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px", textAlign: "center", }}>QR CODE</h2>
-       
-       <p></p>
+    <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: "clamp(14px, 4vw, 32px)", marginTop: 20, width: "100%", maxWidth: 720, marginLeft: "auto", marginRight: "auto", boxSizing: "border-box", overflowWrap: "anywhere" }}>
+      <p style={{ color: "#d08b24", fontSize: "clamp(13px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px",textAlign: "center" }}>PAIEMENT SÉCURISÉ</p>
+      <h2 style={{ color: "#10234e", fontSize: "clamp(20px, 5vw, 30px)", fontWeight: 900, margin: "0 0 8px", textAlign: "center", }}>QR CODE</h2>
       {!section && !scanning && (
         <div>
           <button
@@ -141,11 +139,11 @@ export default function QrDonationScanner() {
             disabled={busy}
             onClick={() => { setMessage(""); setScanning(true); }}
             aria-label="Scanner un QR code avec la caméra"
-            style={{ width: "100%", maxWidth: 200, maxHeight: 280, border: 0, borderRadius: 22, background: "linear-gradient(145deg, #102d68 0%, #1d4e99 58%, #0a1f4e 100%)", color: "#fff", cursor: "pointer", display: "grid", placeItems: "center", padding: 24, boxShadow: "0 18px 38px rgba(16,45,104,.20)", opacity: busy ? 0.65 : 1, marginLeft: "auto", marginRight: "auto" }}
+            style={{ width: "100%", maxWidth: 240, boxSizing: "border-box", border: 0, borderRadius: 22, background: "linear-gradient(145deg, #102d68 0%, #1d4e99 58%, #0a1f4e 100%)", color: "#fff", cursor: "pointer", display: "grid", placeItems: "center", padding: "clamp(16px, 5vw, 24px)", boxShadow: "0 18px 38px rgba(16,45,104,.20)", opacity: busy ? 0.65 : 1, marginLeft: "auto", marginRight: "auto" }}
           >
             <span style={{ display: "grid", justifyItems: "center", gap: 14 }}>
-              <span style={{ width: 150, height: 150, display: "grid", placeItems: "center", borderRadius: 28, background: "rgba(255,255,255,.10)", border: "1px solid rgba(255,255,255,.22)", boxShadow: "inset 0 0 30px rgba(255,255,255,.05)" }}>
-                <svg width="118" height="118" viewBox="0 0 118 118" fill="none" aria-hidden="true">
+              <span style={{ width: "min(150px, 100%)", aspectRatio: "1", display: "grid", placeItems: "center", borderRadius: 28, background: "rgba(255,255,255,.10)", border: "1px solid rgba(255,255,255,.22)", boxShadow: "inset 0 0 30px rgba(255,255,255,.05)" }}>
+                <svg width="78%" height="78%" viewBox="0 0 118 118" fill="none" aria-hidden="true">
                   <path d="M34 20H20v14M84 20h14v14M34 98H20V84M84 98h14V84" stroke="#f4c96b" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
                   <rect x="43" y="43" width="32" height="32" rx="7" stroke="#fff" strokeWidth="5" />
                   <circle cx="59" cy="59" r="7" fill="#fff" />
@@ -158,10 +156,10 @@ export default function QrDonationScanner() {
           </button>
 
           <div style={{ maxWidth: 620, margin: "22px auto 0", paddingTop: 18, borderTop: "1px solid #e4eaf3" }}>
-            <p style={{ color: "#263b5d", fontSize: 14, fontWeight: 800, margin: "0 0 12px", textAlign: "center" }}>Ou choisissez directement où va votre don :</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 10 }}>
+            <p style={{ color: "#263b5d", fontSize: "clamp(14px, 3.8vw, 17px)", fontWeight: 800, margin: "0 0 12px", textAlign: "center" }}>Ou choisissez directement où va votre don :</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 120px), 1fr))", gap: 10 }}>
               {(["EGLISE", "MINISTERE", "RADIO"] as DonationSection[]).map((choice) => (
-                <button key={choice} type="button" onClick={() => { setQrCode(""); setSection(choice); setMessage(""); setAmount(""); }} style={{ minHeight: 74, border: "1px solid #dce5f2", borderRadius: 14, background: choice === "RADIO" ? "#f1f7ff" : choice === "MINISTERE" ? "#fff8e8" : "#eef4ff", color: "#10234e", cursor: "pointer", fontWeight: 900, padding: 10, lineHeight: 1.35 }}>
+                <button key={choice} type="button" onClick={() => { setQrCode(""); setSection(choice); setMessage(""); setAmount(""); }} style={{ minHeight: 74, border: "1px solid #dce5f2", borderRadius: 14, background: choice === "RADIO" ? "#f1f7ff" : choice === "MINISTERE" ? "#fff8e8" : "#eef4ff", color: "#10234e", cursor: "pointer", fontWeight: 900, fontSize: "clamp(14px, 4vw, 17px)", padding: 10, lineHeight: 1.35 }}>
                   {choice === "EGLISE" ? "Église" : choice === "MINISTERE" ? "Ministère" : "Radio"}
                 </button>
               ))}
@@ -170,10 +168,10 @@ export default function QrDonationScanner() {
         </div>
       )}
       {scanning && (
-        <div style={{ maxWidth: 420 }}>
+        <div style={{ width: "100%", maxWidth: 420, margin: "0 auto", textAlign: "center" }}>
           <div style={{ position: "relative", background: "#10234e", border: "6px solid #10234e", borderRadius: 18, padding: 3, boxShadow: "0 14px 34px rgba(16,35,78,.18)", overflow: "hidden" }}>
-            <div id="mc2g-donation-qr-reader" style={{ width: "100%", minHeight: 300, overflow: "hidden", borderRadius: 12, background: "#08182f" }} />
-            <div style={{ position: "absolute", left: "50%", top: "50%", width: 220, height: 220, transform: "translate(-50%, -50%)", border: "3px solid rgba(255,255,255,.92)", borderRadius: 18, boxShadow: "0 0 0 9999px rgba(8,24,47,.22)", pointerEvents: "none" }}>
+            <div id="mc2g-donation-qr-reader" style={{ width: "100%", minHeight: "min(300px, 70vw)", overflow: "hidden", borderRadius: 12, background: "#08182f" }} />
+            <div style={{ position: "absolute", left: "50%", top: "50%", width: "min(220px, 70%)", aspectRatio: "1", transform: "translate(-50%, -50%)", border: "3px solid rgba(255,255,255,.92)", borderRadius: 18, boxShadow: "0 0 0 9999px rgba(8,24,47,.22)", pointerEvents: "none" }}>
               <span style={{ position: "absolute", left: -3, top: -3, width: 48, height: 48, borderLeft: "5px solid #f2c46d", borderTop: "5px solid #f2c46d", borderRadius: 14 }} />
               <span style={{ position: "absolute", right: -3, bottom: -3, width: 48, height: 48, borderRight: "5px solid #f2c46d", borderBottom: "5px solid #f2c46d", borderRadius: 14 }} />
             </div>
@@ -183,11 +181,11 @@ export default function QrDonationScanner() {
         </div>
       )}
       {section && (
-        <form onSubmit={startPayment} style={{ display: "grid", gap: 13, maxWidth: 620 }}>
-          <div style={{ background: "#eef5ff", borderRadius: 12, color: "#173e75", fontWeight: 800, padding: 13, textAlign: "center", fontSize: 13 }}>
+        <form onSubmit={startPayment} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 13, width: "100%", maxWidth: 620, margin: "0 auto" }}>
+          <div style={{ background: "#eef5ff", borderRadius: 12, color: "#173e75", fontWeight: 800, padding: 13, textAlign: "center", fontSize: "clamp(14px, 4vw, 18px)" }}>
             {sectionLabels[section]}
           </div>
-          <label style={{ display: "grid", gap: 7, color: "#263b5d", fontSize: 13, fontWeight: 800 }}>
+          <label style={{ display: "grid", gap: 7, color: "#263b5d", fontSize: "clamp(14px, 3.8vw, 16px)", fontWeight: 800 }}>
             Montant (FCFA)
             <input type="number" min="100" max="1000000000" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Ex. : 10 000" style={inputStyle} />
           </label>
@@ -202,11 +200,11 @@ export default function QrDonationScanner() {
             <strong>Wave et les moyens de paiement en ligne</strong>
             <span>Le choix du moyen se fera sur la page de paiement sécurisée, après avoir continué.</span>
           </div> */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <button type="submit" disabled={busy} style={{ ...primaryButton, opacity: busy ? 0.65 : 1 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
+            <button type="submit" disabled={busy} style={{ ...primaryButton, flex: "1 1 220px", opacity: busy ? 0.65 : 1 }}>
               {busy ? "Veuillez patienter…" : "Procéder au paiement →"}
             </button>
-            <button type="button" disabled={busy} onClick={reset} style={secondaryButton}>Changer de destination</button>
+            <button type="button" disabled={busy} onClick={reset} style={{ ...secondaryButton, flex: "1 1 220px" }}>Changer de destination</button>
           </div>
         </form>
       )}
@@ -225,5 +223,5 @@ const secondaryButton: React.CSSProperties = {
   background: "#fff", border: "1px solid #d8e0ec", borderRadius: 10, color: "#263b5d", cursor: "pointer", fontWeight: 800, padding: "12px 15px",
 };
 const inputStyle: React.CSSProperties = {
-  background: "#fff", border: "1px solid #d8e0ec", borderRadius: 9, color: "#172b4d", font: "inherit", padding: 12, width: "300%",fontSize:20,
+  background: "#fff", border: "1px solid #d8e0ec", borderRadius: 9, color: "#172b4d", font: "inherit", padding: 12, width: "100%", minWidth: 0, boxSizing: "border-box", fontSize: 20,
 };
