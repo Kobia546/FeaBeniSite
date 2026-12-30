@@ -8,7 +8,7 @@ index f0ccf32..fc2015b 100644
  
  export const metadata = { title: "Mon offrande | MC2G" };
 @@ -14,7 +13,6 @@ export default function DonationPage() {
- 						<h1>Mon offrande</h1>
+ 						<h1>Mon offrandjjjje</h1>
  						<span>Votre générosité contribue à soutenir les actions, les œuvres et la mission de la Maison Charismatique de la 2nde Gloire.</span>
  					</div>
 -					<PwaInstallButton />

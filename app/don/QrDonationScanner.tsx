@@ -130,12 +130,10 @@ export default function QrDonationScanner() {
 
   return (
     <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
-      <p style={{ color: "#d08b24", fontSize: 11, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
-      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Choisissez votre destination</h2>
-      <p style={{ color: "#66758e", lineHeight: 1.65, marginTop: 0 }}>
-        Choisissez l’Église, le Ministère ou la Radio ci-dessous, puis indiquez le montant. Vous pouvez aussi scanner un QR officiel. Wave et les autres moyens s’afficheront sur la page de paiement sécurisée.
-      </p>
-
+      <p style={{ color: "#d08b24", fontSize: 15, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px",textAlign: "center" }}>PAIEMENT SÉCURISÉ</p>
+      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px", textAlign: "center", }}>QR CODE</h2>
+       
+       <p></p>
       {!section && !scanning && (
         <div>
           <button
@@ -193,28 +191,28 @@ export default function QrDonationScanner() {
             Montant (FCFA)
             <input type="number" min="100" max="1000000000" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Ex. : 10 000" style={inputStyle} />
           </label>
-          <div aria-label="Montants proposés" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {/* <div aria-label="Montants proposés" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {[1000, 5000, 10000, 25000].map((suggestedAmount) => (
               <button key={suggestedAmount} type="button" onClick={() => setAmount(String(suggestedAmount))} aria-pressed={amount === String(suggestedAmount)} style={{ ...secondaryButton, background: amount === String(suggestedAmount) ? "#e8f0ff" : "#fff", borderColor: amount === String(suggestedAmount) ? "#0b3475" : "#d8e0ec" }}>
                 {new Intl.NumberFormat("fr-FR").format(suggestedAmount)} FCFA
               </button>
             ))}
-          </div>
-          <div className="qr-payment-details" aria-live="polite">
+          </div> */}
+          {/* <div className="qr-payment-details" aria-live="polite">
             <strong>Wave et les moyens de paiement en ligne</strong>
             <span>Le choix du moyen se fera sur la page de paiement sécurisée, après avoir continué.</span>
-          </div>
+          </div> */}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             <button type="submit" disabled={busy} style={{ ...primaryButton, opacity: busy ? 0.65 : 1 }}>
-              {busy ? "Veuillez patienter…" : "Continuer vers le paiement →"}
+              {busy ? "Veuillez patienter…" : "Procéder au paiement →"}
             </button>
             <button type="button" disabled={busy} onClick={reset} style={secondaryButton}>Changer de destination</button>
           </div>
         </form>
       )}
       {message && <p role="status" aria-live="polite" style={{ color: message.includes("n’est pas reconnu") || message.includes("indisponible") ? "#a32920" : "#425574", fontSize: 13, marginBottom: 0 }}>{message}</p>}
-      <p style={{ color: "#718099", fontSize: 12, lineHeight: 1.55, marginBottom: 0, marginTop: 15 }}>
-        Le paiement ouvre une page sécurisée où vous pourrez choisir Wave ou un autre moyen proposé. La caméra nécessite une connexion HTTPS.
+      <p style={{ color: "#718099", fontSize: 12, lineHeight: 1.55, marginBottom: 0, marginTop: 15,textAlign:"center" }}>
+        Le paiement ouvre une page sécurisée où vous pourrez choisir le moyen de paiement.
       </p>
     </section>
   );
@@ -227,5 +225,5 @@ const secondaryButton: React.CSSProperties = {
   background: "#fff", border: "1px solid #d8e0ec", borderRadius: 10, color: "#263b5d", cursor: "pointer", fontWeight: 800, padding: "12px 15px",
 };
 const inputStyle: React.CSSProperties = {
-  background: "#fff", border: "1px solid #d8e0ec", borderRadius: 9, color: "#172b4d", font: "inherit", padding: 12, width: "100%",
+  background: "#fff", border: "1px solid #d8e0ec", borderRadius: 9, color: "#172b4d", font: "inherit", padding: 12, width: "300%",fontSize:20,
 };

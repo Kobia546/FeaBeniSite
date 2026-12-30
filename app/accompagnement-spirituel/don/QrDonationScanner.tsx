@@ -130,11 +130,9 @@ export default function QrDonationScanner() {
 
   return (
     <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
-      <p style={{ color: "#d08b24", fontSize: 11, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
-      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Choisissez votre destination</h2>
-      <p style={{ color: "#66758e", lineHeight: 1.65, marginTop: 0 }}>
-        Choisissez l’Église, le Ministère ou la Radio ci-dessous, puis indiquez le montant. Vous pouvez aussi scanner un QR officiel. Wave et les autres moyens s’afficheront sur la page de paiement sécurisée.
-      </p>
+      <p style={{ color: "#d08b24", fontSize: 20, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
+      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>QR CODE</h2>
+      
 
       {!section && !scanning && (
         <div>
