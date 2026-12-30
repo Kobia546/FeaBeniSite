@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#10234e"/>
+  <path d="M256 83 92 218h42v175h244V218h42L256 83Z" fill="#fff"/>
+  <path d="M226 393V270h60v123" fill="#d5a944"/>
+  <path d="M256 130v74M219 167h74" stroke="#d5a944" stroke-linecap="round" stroke-width="18"/>
+  <text x="256" y="465" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700" text-anchor="middle">MC2G</text>
+</svg>

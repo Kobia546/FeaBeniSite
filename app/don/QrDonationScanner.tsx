@@ -120,7 +120,7 @@ export default function QrDonationScanner() {
   }
 
   return (
-    <section style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
+    <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
       <p style={{ color: "#d08b24", fontSize: 11, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
       <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Payer en scannant un QR officiel</h2>
       <p style={{ color: "#66758e", lineHeight: 1.65, marginTop: 0 }}>
@@ -138,7 +138,7 @@ export default function QrDonationScanner() {
           >
             <span style={{ display: "grid", justifyItems: "center", gap: 14 }}>
               <span style={{ width: 150, height: 150, display: "grid", placeItems: "center", borderRadius: 28, background: "rgba(255,255,255,.10)", border: "1px solid rgba(255,255,255,.22)", boxShadow: "inset 0 0 30px rgba(255,255,255,.05)" }}>
-                <svg width="" height="118" viewBox="0 0 118 118" fill="none" aria-hidden="true">
+                <svg width="118" height="118" viewBox="0 0 118 118" fill="none" aria-hidden="true">
                   <path d="M34 20H20v14M84 20h14v14M34 98H20V84M84 98h14V84" stroke="#f4c96b" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
                   <rect x="43" y="43" width="32" height="32" rx="7" stroke="#fff" strokeWidth="5" />
                   <circle cx="59" cy="59" r="7" fill="#fff" />
@@ -190,6 +190,13 @@ export default function QrDonationScanner() {
             Montant (FCFA)
             <input type="number" min="100" max="1000000000" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Ex. : 10 000" style={inputStyle} />
           </label>
+          <div aria-label="Montants proposés" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {[1000, 5000, 10000, 25000].map((suggestedAmount) => (
+              <button key={suggestedAmount} type="button" onClick={() => setAmount(String(suggestedAmount))} aria-pressed={amount === String(suggestedAmount)} style={{ ...secondaryButton, background: amount === String(suggestedAmount) ? "#e8f0ff" : "#fff", borderColor: amount === String(suggestedAmount) ? "#0b3475" : "#d8e0ec" }}>
+                {new Intl.NumberFormat("fr-FR").format(suggestedAmount)} FCFA
+              </button>
+            ))}
+          </div>
           <div className="qr-payment-details" aria-live="polite">
             <strong>Wave et les moyens de paiement en ligne</strong>
             <span>Le choix du moyen se fera sur la page de paiement sécurisée, après avoir continué.</span>

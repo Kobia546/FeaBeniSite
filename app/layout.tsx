@@ -2,6 +2,7 @@ import LanguageTranslator from "@/components/LanguageTranslator";
 import MainNavigation from "@/components/MainNavigation";
 import Mc2gAiChat from "@/components/Mc2gAiChat";
 import MemberAccessMenu from "@/components/MemberAccessMenu";
+import PwaRegistration from "@/components/PwaRegistration";
 import SessionNavigationActions from "@/components/SessionNavigationActions";
 import SiteInteractions from "@/components/SiteInteractions";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,10 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 export const metadata: Metadata = {
   title: "MC2G Église en Ligne",
   description: "Une assemblée, une vision, une communauté. Adorons Dieu ensemble, où que vous soyez.",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#10234e",
+  appleWebApp: { capable: true, title: "Soutien MC2G", statusBarStyle: "default" },
+  icons: { icon: "/pwa-icon.svg", apple: "/pwa-icon.svg" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr">
       <body className={`${cinzel.variable} ${inter.variable} ${playfair.variable}`}>
+        <PwaRegistration />
         <header className="mc-header">
           <a href="/" className="mc-brand"><span className="mc-brand-copy"><span className="mc-brand-top-row"><img className="mc-brand-main-logo mc-logo-animated" src="/mc2g-logo.jpeg.png" alt="Logo officiel de la Maison Charismatique de la 2nde Gloire" /><span className="mc-brand-title-stack"><b>MC2G</b><strong>Église en Ligne</strong></span><img className="mc-brand-ministries-logo" src="/logo%20ministrie%20png.png" alt="Logo FEA BENIDEDIEU Ministries" /></span><span className="mc-brand-slogan">Une assemblée · Une vision · Une communauté</span></span></a>
           <MainNavigation isAdmin={isAdmin} />
