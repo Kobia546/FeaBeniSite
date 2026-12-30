@@ -95,6 +95,15 @@ export async function POST(request: Request) {
   const reference = `QR_${section}_${randomUUID()}`;
   let paymentUrl = "";
   let paymentId = reference;
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const requestOrigin = forwardedHost
+    ? `${forwardedProto === "http" ? "http" : "https"}://${forwardedHost}`
+    : new URL(request.url).origin;
+  const resultBase = `${requestOrigin}/don/paiement-result`;
+  const resultParams = `amount=${encodeURIComponent(String(amount))}&destination=${encodeURIComponent(section)}`;
+
   try {
     // Utiliser le même endpoint que le paiement direct de l’application :
     // il crée le checkout Jeko avec les mêmes moyens disponibles (dont Wave).
@@ -111,6 +120,8 @@ export async function POST(request: Request) {
         amountCents: Number(amount) * 100,
         currency: "XOF",
         allowMultiplePayments: false,
+        successUrl: `${resultBase}?status=success&${resultParams}`,
+        errorUrl: `${resultBase}?status=cancelled&${resultParams}`,
       }),
       signal: AbortSignal.timeout(15_000),
       cache: "no-store",

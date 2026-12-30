@@ -17,7 +17,6 @@ export default function QrDonationScanner() {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [directChoiceOpen, setDirectChoiceOpen] = useState(false);
   useEffect(() => {
     if (!scanning) return;
     let disposed = false;
@@ -116,15 +115,14 @@ export default function QrDonationScanner() {
     setSection(null);
     setAmount("");
     setMessage("");
-    setDirectChoiceOpen(false);
   }
 
   return (
     <section id="paiement-rapide" style={{ background: "#fff", border: "1px solid #e3e9f2", borderRadius: 18, padding: 20, marginTop: 20}}>
       <p style={{ color: "#d08b24", fontSize: 11, fontWeight: 900, letterSpacing: 1.6, margin: "0 0 8px" }}>PAIEMENT SÉCURISÉ</p>
-      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Payer en scannant un QR officiel</h2>
+      <h2 style={{ color: "#10234e", fontSize: 22, fontWeight: 900, margin: "0 0 8px" }}>Choisissez votre destination</h2>
       <p style={{ color: "#66758e", lineHeight: 1.65, marginTop: 0 }}>
-        Scannez le QR de l’Église, du Ministère ou de la Radio, saisissez le montant puis continuez vers le même paiement sécurisé que dans l’application. Wave et les autres moyens disponibles s’afficheront sur la page de paiement.
+        Choisissez l’Église, le Ministère ou la Radio ci-dessous, puis indiquez le montant. Vous pouvez aussi scanner un QR officiel. Wave et les autres moyens s’afficheront sur la page de paiement sécurisée.
       </p>
 
       {!section && !scanning && (
@@ -132,7 +130,7 @@ export default function QrDonationScanner() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => { setDirectChoiceOpen(false); setMessage(""); setScanning(true); }}
+            onClick={() => { setMessage(""); setScanning(true); }}
             aria-label="Scanner un QR code avec la caméra"
             style={{ width: "100%", maxWidth: 200, maxHeight: 280, border: 0, borderRadius: 22, background: "linear-gradient(145deg, #102d68 0%, #1d4e99 58%, #0a1f4e 100%)", color: "#fff", cursor: "pointer", display: "grid", placeItems: "center", padding: 24, boxShadow: "0 18px 38px rgba(16,45,104,.20)", opacity: busy ? 0.65 : 1, marginLeft: "auto", marginRight: "auto" }}
           >
@@ -150,22 +148,16 @@ export default function QrDonationScanner() {
             </span>
           </button>
 
-          <div style={{ maxWidth: 620, marginTop: 18, paddingTop: 16, borderTop: "1px solid #e4eaf3", textAlign: "center",marginLeft: "auto", marginRight: "auto" }}>
-            <p style={{ color: "#687992", fontSize: 13, margin: "0 0 11px" }}>Vous ne souhaitez pas scanner ?</p>
-            <button type="button" onClick={() => { setMessage(""); setDirectChoiceOpen((open) => !open); }} style={{ ...primaryButton, width: "100%", maxWidth: 320 }}>
-              Faire son offrande
-            </button>
-          </div>
-
-          {directChoiceOpen && (
-            <div style={{ maxWidth: 620, marginTop: 14, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10,marginLeft: "auto", marginRight: "auto" }}>
+          <div style={{ maxWidth: 620, margin: "22px auto 0", paddingTop: 18, borderTop: "1px solid #e4eaf3" }}>
+            <p style={{ color: "#263b5d", fontSize: 14, fontWeight: 800, margin: "0 0 12px", textAlign: "center" }}>Ou choisissez directement où va votre don :</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 10 }}>
               {(["EGLISE", "MINISTERE", "RADIO"] as DonationSection[]).map((choice) => (
-                <button key={choice} type="button" onClick={() => { setQrCode(""); setSection(choice); setDirectChoiceOpen(false); setMessage(""); setAmount(""); }} style={{ minHeight: 92, border: "1px solid #dce5f2", borderRadius: 14, background: choice === "RADIO" ? "#f1f7ff" : choice === "MINISTERE" ? "#fff8e8" : "#eef4ff", color: "#10234e", cursor: "pointer", fontWeight: 900, padding: 10, lineHeight: 1.35 }}>
+                <button key={choice} type="button" onClick={() => { setQrCode(""); setSection(choice); setMessage(""); setAmount(""); }} style={{ minHeight: 74, border: "1px solid #dce5f2", borderRadius: 14, background: choice === "RADIO" ? "#f1f7ff" : choice === "MINISTERE" ? "#fff8e8" : "#eef4ff", color: "#10234e", cursor: "pointer", fontWeight: 900, padding: 10, lineHeight: 1.35 }}>
                   {choice === "EGLISE" ? "Église" : choice === "MINISTERE" ? "Ministère" : "Radio"}
                 </button>
               ))}
             </div>
-          )}
+          </div>
         </div>
       )}
       {scanning && (
@@ -205,7 +197,7 @@ export default function QrDonationScanner() {
             <button type="submit" disabled={busy} style={{ ...primaryButton, opacity: busy ? 0.65 : 1 }}>
               {busy ? "Veuillez patienter…" : "Continuer vers le paiement →"}
             </button>
-            <button type="button" disabled={busy} onClick={reset} style={secondaryButton}>Scanner un autre QR</button>
+            <button type="button" disabled={busy} onClick={reset} style={secondaryButton}>Changer de destination</button>
           </div>
         </form>
       )}

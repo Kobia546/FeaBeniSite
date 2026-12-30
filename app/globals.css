@@ -508,6 +508,35 @@ body:has(.admin-sidebar) main{margin-left:272px;min-height:calc(100vh - 84px)}
 .mc-leader-portrait>.mc-leader-carousel{min-height:0!important;height:100%;background:#fff}
 .mc-leader-portrait>img{max-height:none!important;object-fit:cover!important;object-position:center top!important}
 .mc-live-panel{padding-bottom:0!important;overflow:hidden}
+
+/* Vue temporaire pour l’événement : paiement seul, sans navigation du site */
+body:has(.mc2g-event-donation-page){min-height:100vh;background:#f4f7fc}
+body:has(.mc2g-event-donation-page)>.mc-header,
+body:has(.mc2g-event-donation-page)>.mc-footer,
+body:has(.mc2g-event-donation-page)>.mc-footer-copyright,
+body:has(.mc2g-event-donation-page)>.mc-ai-chat-root{display:none!important}
+.mc2g-event-donation-page{min-height:100vh;padding:clamp(20px,5vw,52px) 18px;background:radial-gradient(ellipse at 50% 0,#e1efe4 0,#f4f7fc 55%)}
+.mc2g-event-donation-content{width:min(100%,900px);margin:0 auto}
+.mc2g-event-donation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:clamp(24px,5vw,44px);border-radius:22px;color:#fff;background:linear-gradient(120deg,#071b49,#16478b);box-shadow:0 16px 38px #071b4924}
+.mc2g-event-donation-heading>div{max-width:680px}
+.mc2g-event-donation-heading p{margin:0;color:#ffd44d;font-size:11px;font-weight:900;letter-spacing:2px}
+.mc2g-event-donation-heading h1{margin:8px 0;font-size:clamp(30px,5vw,44px);font-weight:900}
+.mc2g-event-donation-heading span{color:#e1eafb;line-height:1.7}
+.mc2g-pwa-install-button{flex:0 0 auto;padding:11px 15px;border:1px solid #ffffff80;border-radius:12px;color:#fff;background:#ffffff16;font-weight:800;cursor:pointer}
+.mc2g-pwa-install-button:hover{background:#ffffff28}
+.mc2g-pwa-install-banner{position:fixed;z-index:999;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:1px solid #dfe7f1;border-radius:15px;background:#fff;color:#10234e;box-shadow:0 12px 36px #071b4930}
+.mc2g-pwa-install-banner>span{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#e8f4eb;color:#267b45;font-size:22px}
+.mc2g-pwa-install-banner p{display:grid;gap:3px;flex:1;min-width:0;margin:0}
+.mc2g-pwa-install-banner strong{font-size:13px}
+.mc2g-pwa-install-banner small{color:#66758e;font-size:11px}
+.mc2g-pwa-banner-install{flex:0 0 auto;padding:9px 13px;border:0;border-radius:9px;background:#267b45;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.mc2g-pwa-banner-close{flex:0 0 30px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#eef2f8;color:#354763;font-size:21px;cursor:pointer}
+.mc2g-pwa-help-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px;background:#071b4980}
+.mc2g-pwa-help-dialog{position:relative;width:min(100%,440px);padding:28px;border-radius:18px;color:#10234e;background:#fff;box-shadow:0 22px 70px #071b4940}
+.mc2g-pwa-help-dialog h2{margin:0 30px 12px 0;font-size:22px}
+.mc2g-pwa-help-dialog p{color:#53647f;line-height:1.6}
+.mc2g-pwa-help-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;color:#10234e;background:#eef2f8;font-size:24px;cursor:pointer}
+@media(max-width:640px){.mc2g-event-donation-heading{flex-direction:column}.mc2g-pwa-install-button{width:100%}.mc2g-pwa-install-banner{top:8px;gap:8px;padding:10px}.mc2g-pwa-install-banner>span{flex-basis:32px;width:32px;height:32px}.mc2g-pwa-install-banner strong{font-size:12px}.mc2g-pwa-install-banner small{font-size:10px}.mc2g-pwa-banner-install{padding:9px 10px}}
 .mc-live-panel .mc-panel-heading{margin-bottom:0!important}
 .mc-live-panel .mc-tv-player-screen{margin:0!important;padding:0!important}
 .mc-live-panel .mc-tv-player-screen video,.mc-live-panel .mc-tv-player-screen iframe{vertical-align:top}
