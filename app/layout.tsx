@@ -9,6 +9,7 @@ import SiteInteractions from "@/components/SiteInteractions";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter, Playfair_Display } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import "./language-translator.css";
 import "./member-header-fixes.css";
@@ -35,6 +36,21 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const captureInstallPrompt = `(function(w){
+  w.__mc2gInstallPromptListeners = w.__mc2gInstallPromptListeners || new Set();
+  if (w.__mc2gInstallPromptListenerAttached) return;
+  w.__mc2gInstallPromptListenerAttached = true;
+  function emit(event){
+    w.__mc2gInstallPrompt = event;
+    w.__mc2gInstallPromptListeners.forEach(function(listener){ listener(event); });
+  }
+  w.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    emit(event);
+  });
+  w.addEventListener("appinstalled", function(){ emit(null); });
+})(window);`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -43,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr">
       <body className={`${cinzel.variable} ${inter.variable} ${playfair.variable}`}>
+        <Script id="mc2g-capture-pwa-install" strategy="beforeInteractive">{captureInstallPrompt}</Script>
         <PwaRegistration />
         <PwaAutoInstall />
         <header className="mc-header">
